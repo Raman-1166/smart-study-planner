@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Planner | Premium</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.6.0/confetti.browser.min.js"></script>
+</head>
+
+<body>
+    <div class="background-gradient"></div>
+    <div class="glass-overlay"></div>
+
+    <div class="container">
+        <!-- Main Application Card -->
+        <main class="app-card">
+            <header class="app-header">
+                <div class="logo">
+                    <span class="logo-icon">✨</span>
+                    <h1>Study<span class="highlight">Planner</span></h1>
+                </div>
+                <div class="step-indicator">
+                    <div class="step active" data-step="1">1</div>
+                    <div class="line"></div>
+                    <div class="step" data-step="2">2</div>
+                    <div class="line"></div>
+                    <div class="step" data-step="3">3</div>
+                </div>
+            </header>
+
+            <form id="plannerForm" onsubmit="return false;">
+                <!-- Step 1: Initial Inputs -->
+                <div class="form-step active" id="step1">
+                    <h2>Let's Get Started</h2>
+                    <p class="subtitle">Tell us about your schedule availability.</p>
+
+                    <div class="input-group">
+                        <label for="totalDays">Total Days Available</label>
+                        <input type="number" id="totalDays" placeholder="e.g., 7" min="1" required>
+                        <span class="focus-border"></span>
+                        <div class="error-msg" id="err-days">Please enter valid days (>0).</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="dailyHours">Daily Study Hours</label>
+                        <input type="number" id="dailyHours" placeholder="e.g., 4" step="0.5" min="0.5" required>
+                        <span class="focus-border"></span>
+                        <div class="error-msg" id="err-hours">Please enter valid hours (>0).</div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="subjectCount">Number of Subjects</label>
+                        <input type="number" id="subjectCount" placeholder="e.g., 3" min="1" required>
+                        <span class="focus-border"></span>
+                        <div class="error-msg" id="err-count">At least 1 subject required.</div>
+                    </div>
+
+                    <button class="btn-primary" id="btnStep1">Next Step &rarr;</button>
+                </div>
+
+                <!-- Step 2: Subject Details -->
+                <div class="form-step" id="step2">
+                    <h2>Subject Details</h2>
+                    <p class="subtitle">Define your subjects and their difficulty.</p>
+
+                    <div id="subjectsContainer" class="subjects-grid">
+                        <!-- Dynamic Inputs Generated Here -->
+                    </div>
+
+                    <div class="button-row">
+                        <button class="btn-secondary" id="btnBack1">&larr; Back</button>
+                        <button class="btn-primary" id="btnGenerate">Generate Plan ✨</button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-state hidden" id="loadingState">
+                    <div class="spinner"></div>
+                    <p>Optimizing your schedule...</p>
+                </div>
+            </form>
+
+            <!-- Results Section (Hidden Initially) -->
+            <div class="results-section hidden" id="resultsSection">
+                <div class="results-header">
+                    <h2>Your Personalized Plan</h2>
+                    <button class="btn-text" id="btnReset">Create New Plan</button>
+                </div>
+
+                <!-- Motivation Section -->
+                <div class="motivation-card" id="motivationCard">
+                    <p class="quote-text" id="quoteText">"Success is not final, failure is not fatal: it is the courage
+                        to continue that counts."</p>
+                    <span class="quote-author" id="quoteAuthor">- Winston Churchill</span>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <span class="stat-icon">📅</span>
+                        <div class="stat-info">
+                            <span class="stat-value" id="resStudyDays">0</span>
+                            <span class="stat-label">Study Days</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">⏱️</span>
+                        <div class="stat-info">
+                            <span class="stat-value" id="resTotalHours">0h</span>
+                            <span class="stat-label">Total Hours</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">🔄</span>
+                        <div class="stat-info">
+                            <span class="stat-value" id="resRevisionDays">0</span>
+                            <span class="stat-label">Revision Days</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hours Distribution -->
+                <div class="section-block">
+                    <h3>Hours Allocation</h3>
+                    <div id="hoursList" class="hours-list"></div>
+                </div>
+
+                <!-- Day Wise Plan -->
+                <div class="section-block">
+                    <h3>Daily Schedule</h3>
+                    <div id="scheduleList" class="schedule-list"></div>
+                </div>
+
+                <!-- Revision Phase -->
+                <div class="section-block revision-block">
+                    <h3>Revision Phase</h3>
+                    <div id="revisionContent"></div>
+                </div>
+
+                <!-- Footer Summary -->
+                <div class="section-block">
+                    <h3>Summary Table</h3>
+                    <div class="table-responsive">
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Difficulty</th>
+                                    <th>Total Hours</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summaryTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
